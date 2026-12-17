@@ -5,6 +5,10 @@ services:
     ports:
       # Only this computer can open the app. Remove 127.0.0.1 to share it.
       - "127.0.0.1:8501:8501"
+    environment:
+      # Optional: needed only for written AI answers. See .env.example.
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
     read_only: true
     tmpfs:
       - /tmp

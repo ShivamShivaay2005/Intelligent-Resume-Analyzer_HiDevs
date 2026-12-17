@@ -7,6 +7,8 @@ import pytest
 from resume_analyzer.models import Job, Resume
 from resume_analyzer.parser import ResumeParser
 
+from .fakes import FakeEmbedder
+
 SAMPLE_DATA = Path(__file__).resolve().parent.parent / "sample_data"
 
 
@@ -44,3 +46,17 @@ def priya_text(samples: Path) -> str:
 @pytest.fixture
 def priya(priya_text: str) -> Resume:
     return ResumeParser().parse_text(priya_text, "priya_sharma.txt")
+
+
+@pytest.fixture
+def fake_embeddings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use the small stand-in wherever the real model would load."""
+    monkeypatch.setattr(
+        "resume_analyzer.ai.index.MiniLmEmbedder", FakeEmbedder
+    )
+
+
+@pytest.fixture(autouse=True)
+def no_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never use a developer's real key in tests."""
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)

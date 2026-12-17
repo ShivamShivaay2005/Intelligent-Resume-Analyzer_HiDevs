@@ -8,11 +8,16 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from .errors import ResumeAnalyzerError
+from .ai.assistant import RecruiterAssistant
+from .ai.index import ResumeIndex
+from .ai.llm import KEY_VARIABLE, GroqModel
+from .ai.semantic import SemanticMatcher
+from .errors import AiUnavailableError, ResumeAnalyzerError
 from .models import Job
 from .readers import ResumeReader
 from .report import ReportBuilder
-from .service import ScreeningService
+from .service import ScreeningOutcome, ScreeningService
+from .skills_db import display_name
 from .storage import FileStorage, ResultsRepository
 
 
@@ -41,6 +46,23 @@ class CommandLineApp:
             "--out", default="output", help="output folder (default: output)"
         )
         parser.add_argument(
+            "--related",
+            action="store_true",
+            help="use AI search to find experience related to missing skills",
+        )
+        parser.add_argument(
+            "--ask", help="question to answer from the resumes with AI search"
+        )
+        parser.add_argument(
+            "--write-answer",
+            action="store_true",
+            help=(
+                "with --ask: send the passages found, without names or contact"
+                " details, to Groq for a written answer (needs"
+                f" {KEY_VARIABLE})"
+            ),
+        )
+        parser.add_argument(
             "--verbose", action="store_true", help="show detailed log messages"
         )
         return parser
@@ -51,9 +73,9 @@ class CommandLineApp:
         print(ReportBuilder().shortlist(rows, title))
         return 0
 
-    def analyze(self, files: Sequence[Path], job_file: str, out: str) -> int:
+    def analyze(self, files: Sequence[Path], args: argparse.Namespace) -> int:
         """Screen the files, print the results and save everything."""
-        job = Job.from_dict(FileStorage().load_json(job_file))
+        job = Job.from_dict(FileStorage().load_json(args.job))
         print(f"Analysing {len(files)} resume(s)...")
         outcome = self._service.screen(files, job)
         for failure in outcome.failures:
@@ -66,9 +88,45 @@ class CommandLineApp:
             )
         if not outcome.candidates:  # keep earlier saved results
             return 1
-        self._repository.save(outcome, out)
-        print(f"\n{outcome.summary}\n\nSaved everything in: {out}/")
+        self._repository.save(outcome, args.out)
+        print(f"\n{outcome.summary}\n\nSaved everything in: {args.out}/")
+        if args.related or args.ask:
+            self.use_ai(outcome, args)
         return 0
+
+    @staticmethod
+    def use_ai(outcome: ScreeningOutcome, args: argparse.Namespace) -> None:
+        """Print AI search results; the saved scores stay the same."""
+        model = GroqModel.from_environment() if args.write_answer else None
+        if args.write_answer and model is None:
+            raise AiUnavailableError(
+                f"Set {KEY_VARIABLE} to use --write-answer."
+            )
+        index = ResumeIndex()
+        index.add(outcome.candidates)
+        if args.related:
+            print("\nRelated experience for missing skills")
+            matcher = SemanticMatcher(index)
+            for candidate in outcome.ranked:
+                for item in matcher.related(candidate):
+                    print(
+                        f"  {candidate.result.candidate} |"
+                        f" {display_name(item.skill)}"
+                        f" ({item.evidence.similarity:.2f}):"
+                        f" {item.evidence.passage.text}"
+                    )
+        if args.ask:
+            names = [item.result.candidate for item in outcome.candidates]
+            answer = RecruiterAssistant(index, names, model).ask(args.ask)
+            print(f"\nQuestion: {args.ask}")
+            if answer.text:
+                print(f"{answer.text}\n")
+            for number, found in enumerate(answer.evidence, 1):
+                print(
+                    f"  [{number}] {found.passage.candidate},"
+                    f" {found.passage.section} ({found.similarity:.2f}):"
+                    f" {found.passage.text}"
+                )
 
     def run(self, argv: Sequence[str] | None = None) -> int:
         """Run the tool and return its exit code."""
@@ -90,7 +148,7 @@ class CommandLineApp:
                 if args.resumes
                 else [Path(args.resume)]
             )
-            return self.analyze(files, args.job, args.out)
+            return self.analyze(files, args)
         except ResumeAnalyzerError as error:
             print(f"Error: {error}", file=sys.stderr)
             return 1

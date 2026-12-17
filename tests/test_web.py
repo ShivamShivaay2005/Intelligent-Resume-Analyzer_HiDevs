@@ -71,3 +71,21 @@ def test_skill_guide_opens_and_closes(app: AppTest) -> None:
     assert "Skill mentions in the resume" in page_text(app)
     click(app, "★ Skill level guide")
     assert "Skill mentions in the resume" not in page_text(app)
+
+
+def test_assistant_needs_candidates(app: AppTest) -> None:
+    assert any("Open Recruiter mode" in info.value for info in app.info)
+
+
+@pytest.mark.usefixtures("fake_embeddings")
+def test_assistant_finds_evidence(app: AppTest) -> None:
+    tick(app, "3 sample resumes")
+    click(app, "Analyze candidates")
+    click(app, "Start AI search")
+    assert any("Related experience" in s.value for s in app.subheader)
+    box = next(t for t in app.text_input if t.label == "Your question")
+    box.set_value("Who knows SQL?")
+    click(app, "Ask")
+    assert any(text.value.startswith("[1] ") for text in app.text)
+    write = next(c for c in app.checkbox if "Groq" in c.label)
+    assert write.disabled
