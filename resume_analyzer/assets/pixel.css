@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+.px, .px * {font-family: 'Press Start 2P', monospace !important;}
+.px-title {background:#08172a; color:#ffd75e; padding:1.4rem; border:4px solid #ffd75e;
+  box-shadow:6px 6px 0 #b44742; text-align:center; font-size:1.4rem; margin-bottom:1rem;
+  text-shadow:3px 3px 0 #b44742; line-height:1.6;}
+.px-title small {display:block; font-size:.6rem; color:#64dec8; text-shadow:none;}
+.px-blink {animation: pxb 1s steps(2) infinite;} @keyframes pxb {50% {opacity:0;}}
+.px-chip {display:inline-block; background:#10233d; color:#f8f1df; border:3px solid #ff765e;
+  padding:.55rem .7rem; margin:.3rem .3rem .3rem 0; font-size:.58rem;
+  box-shadow:3px 3px 0 #000; transition: transform .1s;}
+.px-chip:hover {transform: translate(-2px,-2px); box-shadow:5px 5px 0 #000;}
+.px-chip b {color:#ffd75e; margin:0 .3rem;}
+.px-btn {display:inline-block; background:#ff765e; color:#07172d !important; padding:.9rem 1.3rem;
+  border:4px solid #ffd75e; box-shadow:5px 5px 0 #000; text-decoration:none; font-size:.75rem;}
+.px-btn:hover {transform: translate(3px,3px); box-shadow:2px 2px 0 #000;}

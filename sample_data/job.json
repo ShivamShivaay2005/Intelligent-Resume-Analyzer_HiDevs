@@ -1,0 +1,7 @@
+{
+  "title": "Python Developer (AI)",
+  "required_skills": ["python", "sql", "git", "rest api", "machine learning"],
+  "preferred_skills": ["docker", "langchain", "aws", "fastapi"],
+  "min_experience_years": 3,
+  "education": "bachelor"
+}

@@ -1,0 +1,14 @@
+Amit Kumar
+amit.kumar@example.com
+
+OBJECTIVE
+Fresher looking for a first job in IT.
+
+SKILLS
+Java, C++, Excel, Communication, Teamwork
+
+PROJECTS
+Library management system in Java.
+
+EDUCATION
+Diploma in Computer Engineering

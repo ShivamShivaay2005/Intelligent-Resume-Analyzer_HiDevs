@@ -1,0 +1,21 @@
+Priya Sharma
+priya.sharma@example.com | +91 98765 43210 | Bhopal, India
+
+SUMMARY
+Backend and AI engineer with 5 years of experience building data products.
+
+SKILLS
+Python, SQL, PostgreSQL, Git, Docker, FastAPI, REST APIs, Machine Learning, LangChain, AWS
+
+EXPERIENCE
+Senior Software Engineer - DataNest Pvt Ltd
+Jan 2021 - Present
+- Built REST APIs with FastAPI and deployed them using Docker on AWS.
+- Created machine learning models with scikit-learn and pandas.
+
+Software Engineer - CodeWorks
+Jun 2019 - Dec 2020
+- Wrote Python services and SQL reports.
+
+EDUCATION
+B.Tech in Computer Science, 2015 - 2019

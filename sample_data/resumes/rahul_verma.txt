@@ -1,0 +1,17 @@
+RAHUL VERMA
+rahul.verma@example.com
+9876501234
+
+PROFESSIONAL SUMMARY
+Developer with 2 years of experience in web development.
+
+TECHNICAL SKILLS
+Python, Flask, MySQL, HTML, CSS, JavaScript, Git
+
+WORK EXPERIENCE
+Web Developer - PixelCraft
+Mar 2023 - Present
+- Built websites and small APIs using Flask and MySQL.
+
+EDUCATION
+Bachelor of Science in Information Technology
