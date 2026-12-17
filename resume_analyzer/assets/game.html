@@ -1,0 +1,123 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+* {box-sizing:border-box;}
+body {margin:0; background:
+  radial-gradient(ellipse at 3% 35%,rgba(255,118,94,.24),transparent 32%),
+  radial-gradient(ellipse at 98% 25%,rgba(255,215,94,.18),transparent 30%),
+  #003056; color:#fff; font-family:'Press Start 2P',monospace;text-align:center;font-size:9px;}
+#wrap {position:relative;isolation:isolate;width:min(480px,calc(100vw - 24px));margin:8px auto 0;}
+#wrap:before {content:"";position:absolute;z-index:-1;inset:-10px -18px;
+  background:repeating-conic-gradient(from 8deg at 50% 50%,rgba(255,215,94,.13) 0 5deg,
+    transparent 5deg 12deg);clip-path:polygon(50% 0,57% 12%,68% 3%,70% 17%,85% 11%,
+    82% 27%,100% 32%,87% 44%,98% 58%,80% 61%,87% 79%,69% 74%,64% 96%,50% 82%,
+    36% 96%,31% 75%,13% 80%,19% 62%,0 57%,14% 44%,1% 31%,19% 26%,15% 10%,32% 16%,43% 2%);}
+canvas {width:100%;height:auto;aspect-ratio:15/11;background:#000;image-rendering:pixelated;
+  display:block;outline:none;}
+#hud {width:min(480px,calc(100vw - 24px));margin:10px auto 4px;padding:.65rem;
+  color:#ffd75e;border:2px solid #ffd75e;background:#07101d;line-height:1.8;}
+#log {min-height:30px;color:#64dec8;line-height:1.7;}
+#ov {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;background:rgba(0,0,0,.86);cursor:pointer;line-height:1.8;}
+#ov h2 {color:#ffd75e;font-size:clamp(12px,3vw,18px);text-shadow:3px 3px 0 #b44742;
+  margin:0 0 5px;background:#e96451;border:2px solid #ffd75e;padding:.65rem .85rem;
+  max-width:90%;overflow-wrap:anywhere;}
+#ov .sub {color:#64dec8;font-size:8px;margin:.25rem 0 .55rem;}
+.menu-btn {font-family:inherit;font-size:9px;letter-spacing:.04em;background:#000;
+  color:#fff;border:3px solid #fff;width:min(242px,75%);padding:.72rem .5rem;
+  box-shadow:3px 3px 0 #b44742;cursor:pointer;}
+.menu-btn:hover,.menu-btn:focus-visible {background:#183556;color:#ffd75e;outline:2px solid #ffd75e;}
+.blink {animation:bl 1s steps(2) infinite;color:#ffd75e;margin-top:.3rem;}
+@keyframes bl {50% {opacity:0;}}
+.pad {padding:.15rem 0 .4rem;}
+.pad button {font-family:inherit;background:#07101d;color:#fff;border:2px solid #fff;
+  width:44px;height:38px;margin:2px;box-shadow:3px 3px 0 #b44742;cursor:pointer;}
+.pad button:hover,.pad button:focus-visible {color:#ffd75e;border-color:#ffd75e;outline:0;}
+.pad button:active {transform:translate(2px,2px);box-shadow:1px 1px 0 #b44742;}
+@media (max-width:540px) {#wrap:before {inset:-6px -5px;opacity:.7;}#hud {font-size:8px;}}
+</style></head><body>
+<div id="wrap"><canvas id="cv" width="480" height="352" tabindex="0"></canvas>
+<div id="ov"><h2>__NAME__</h2><div class="sub">RESUME QUEST · STAGE 01</div>
+<button class="menu-btn" id="playBtn" type="button">PLAY</button>
+<button class="menu-btn" id="contactBtn" type="button">CONTACT</button>
+<div class="blink">ARROW KEYS / WASD</div>
+<div class="sub">COLLECT ALL SKILL COINS</div></div></div>
+<div id="hud"></div><div id="log">&nbsp;</div>
+<div class="pad"><button aria-label="Move up" onclick="mv(0,-1)">&#9650;</button><br>
+<button aria-label="Move left" onclick="mv(-1,0)">&#9664;</button>
+<button aria-label="Move down" onclick="mv(0,1)">&#9660;</button>
+<button aria-label="Move right" onclick="mv(1,0)">&#9654;</button></div>
+<script>
+const SK = __SKILLS__, NAME = "__NAME__", CONTACT = __CONTACT__;
+const COLS = 15, ROWS = 11, T = 32;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const ov = document.getElementById('ov'), hud = document.getElementById('hud');
+const log = document.getElementById('log');
+const wall = (c, r) => r == 0 || c == 0 || r == ROWS - 1 || c == COLS - 1 ||
+  (r % 2 == 0 && c % 2 == 0);
+const open = [];
+for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++)
+  if (!wall(c, r) && !(c == 1 && r == 1)) open.push([c, r]);
+const step = Math.max(1, Math.floor(open.length / Math.max(SK.length, 1)));
+const coins = SK.map((s, i) => {
+  const cell = open[i * step + 3];
+  return {c: cell[0], r: cell[1], s: s, got: false};
+});
+let p = {c: 1, r: 1}, score = 0, state = 'title', facing = 1;
+function updateHud() {
+  const n = coins.filter(x => x.got).length;
+  hud.textContent = 'SCORE ' + String(score).padStart(4, '0') +
+    '   COINS ' + n + '/' + coins.length;
+}
+function start() {
+  state = 'play'; ov.style.display = 'none'; cv.focus(); updateHud();
+}
+function mv(dx, dy) {
+  if (state != 'play') return;
+  if (dx) facing = dx;
+  const c = p.c + dx, r = p.r + dy;
+  if (wall(c, r)) return;
+  p.c = c; p.r = r;
+  const hit = coins.find(x => !x.got && x.c == c && x.r == r);
+  if (hit) {
+    hit.got = true; score += 100;
+    log.textContent = '+ ' + hit.s.n.toUpperCase() + ' : ' + hit.s.l.toUpperCase();
+    if (coins.every(x => x.got)) {
+      state = 'win'; ov.style.display = 'flex';
+      ov.innerHTML = '<h2>LEVEL CLEAR!</h2><div>' + NAME + ' IS READY</div>' +
+        '<div class="blink" style="margin-top:14px">CLICK TO PLAY AGAIN</div>';
+    }
+  }
+  updateHud();
+}
+document.getElementById('playBtn').onclick = e => { e.stopPropagation(); start(); };
+document.getElementById('contactBtn').onclick = e => {
+  e.stopPropagation();
+  if (CONTACT) window.location.href = CONTACT;
+  else log.textContent = 'ADD AN EMAIL TO THE RESUME TO ENABLE CONTACT';
+};
+ov.onclick = () => { if (state == 'win') location.reload(); else start(); };
+document.addEventListener('keydown', e => {
+  const k = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
+             w:[0,-1], s:[0,1], a:[-1,0], d:[1,0]}[e.key];
+  if (e.key == 'Enter' && state == 'title') start();
+  if (k) { e.preventDefault(); mv(k[0], k[1]); }
+});
+function draw(t) {
+  ctx.fillStyle = '#07101d'; ctx.fillRect(0, 0, 480, 352);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (wall(c, r)) {
+    ctx.fillStyle = '#16466b'; ctx.fillRect(c * T, r * T, T, T);
+    ctx.fillStyle = '#e96451'; ctx.fillRect(c * T + 3, r * T + 3, T - 9, T - 9);
+  }
+  coins.forEach(x => { if (x.got) return;
+    const b = 4 + 2 * Math.sin(t / 200 + x.c);
+    ctx.fillStyle = '#ffd75e'; ctx.fillRect(x.c * T + b, x.r * T + b, T - 2 * b, T - 2 * b);
+    ctx.fillStyle = '#fff'; ctx.fillRect(x.c * T + b + 3, x.r * T + b + 3, 4, 4);
+  });
+  ctx.fillStyle = '#64dec8'; ctx.fillRect(p.c * T + 4, p.r * T + 4, T - 8, T - 8);
+  ctx.fillStyle = '#07101d';
+  ctx.fillRect(p.c * T + (facing > 0 ? 17 : 8), p.r * T + 10, 5, 5);
+  ctx.fillRect(p.c * T + (facing > 0 ? 17 : 8), p.r * T + 19, 5, 3);
+  requestAnimationFrame(draw);
+}
+updateHud(); requestAnimationFrame(draw);
+</script></body></html>
