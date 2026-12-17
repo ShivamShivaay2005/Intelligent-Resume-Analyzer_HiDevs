@@ -11,7 +11,7 @@ from .vector_store import Evidence
 
 # Below this, a passage is usually about something else. The value is
 # checked against labelled examples in evaluation/run.py.
-RELATED_THRESHOLD = 0.35
+RELATED_THRESHOLD = 0.30
 
 
 @dataclass(frozen=True)
