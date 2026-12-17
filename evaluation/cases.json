@@ -19,7 +19,10 @@
     "students": "Experience: Taught mathematics to classes of 30 school pupils.",
     "kitchen": "Experience: Cooked breakfast and kept the hotel kitchen clean.",
     "driving": "Experience: Delivered parcels by van across the city.",
-    "garden": "Interests: Growing vegetables and looking after a small garden."
+    "garden": "Interests: Growing vegetables and looking after a small garden.",
+    "general_web": "Summary: Developer with 2 years of experience in web development.",
+    "general_team": "Profile: Motivated professional with strong experience working in fast-moving teams.",
+    "general_design": "Summary: Creative designer with 4 years of experience in agencies."
   },
   "questions": [
     {"query": "Who has experience with machine learning?", "expected": "churn"},
@@ -63,6 +66,12 @@
     {"skill": "video editing", "passage": "books", "related": false},
     {"skill": "accounting", "passage": "photos", "related": false},
     {"skill": "recruitment", "passage": "endpoints", "related": false},
-    {"skill": "customer service", "passage": "pipeline", "related": false}
+    {"skill": "customer service", "passage": "pipeline", "related": false},
+    {"skill": "machine learning", "passage": "general_web", "related": false},
+    {"skill": "docker", "passage": "general_web", "related": false},
+    {"skill": "sql", "passage": "general_team", "related": false},
+    {"skill": "recruitment", "passage": "general_team", "related": false},
+    {"skill": "accounting", "passage": "general_design", "related": false},
+    {"skill": "video editing", "passage": "general_design", "related": false}
   ]
 }

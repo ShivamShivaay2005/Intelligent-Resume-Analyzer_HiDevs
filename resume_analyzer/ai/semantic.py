@@ -33,8 +33,8 @@ class SemanticMatcher:
 
     @staticmethod
     def query_for(skill: str) -> str:
-        """Phrase a skill as something a resume might say."""
-        return f"Experience with {display_name(skill)}"
+        """Use the bare skill: words like "experience" match everything."""
+        return display_name(skill)
 
     def related(self, candidate: ScreenedCandidate) -> list[RelatedSkill]:
         """Return possible evidence for missing skills, strongest first.
