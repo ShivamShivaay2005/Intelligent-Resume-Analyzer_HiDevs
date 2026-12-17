@@ -47,17 +47,20 @@ class ChromaStore(VectorStore):
         try:
             import chromadb
             from chromadb.config import Settings
-        except ImportError as exc:
+
+            client = chromadb.EphemeralClient(
+                Settings(anonymized_telemetry=False)
+            )
+            self._collection = client.create_collection(
+                f"resumes-{uuid4().hex}",
+                metadata={"hnsw:space": "cosine"},
+                embedding_function=None,
+            )
+        except Exception as exc:  # missing or mismatched packages
             raise AiUnavailableError(
-                "AI search needs the 'chromadb' package. "
-                "Run: python -m pip install -r requirements.txt"
+                "The AI search packages are missing or do not fit together. "
+                "Run: python -m pip install --upgrade -r requirements.txt"
             ) from exc
-        client = chromadb.EphemeralClient(Settings(anonymized_telemetry=False))
-        self._collection = client.create_collection(
-            f"resumes-{uuid4().hex}",
-            metadata={"hnsw:space": "cosine"},
-            embedding_function=None,
-        )
         self._passages: dict[str, Passage] = {}
 
     def add(
