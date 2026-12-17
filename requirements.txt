@@ -3,3 +3,5 @@ pypdf>=5,<7
 plotly>=6,<8
 chromadb>=1.0,<2
 groq>=1,<2
+# Chroma does not work with tokenizers 1.0 yet.
+tokenizers>=0.21,<1
