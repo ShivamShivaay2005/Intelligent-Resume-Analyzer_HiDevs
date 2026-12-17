@@ -39,6 +39,17 @@ def show_html(html: str) -> None:
     st.markdown(html, unsafe_allow_html=True)
 
 
+def show_page(html: str, height: int) -> None:
+    """Show a complete HTML page, such as the game, inside the app."""
+    if hasattr(st, "iframe"):
+        st.iframe(html, height=height)
+        return
+    # Streamlit versions before 1.56 do not have st.iframe.
+    from streamlit.components.v1 import html as show_component
+
+    show_component(html, height=height)
+
+
 def load_css(filename: str) -> None:
     """Add one of the style sheets to the page."""
     css = (ASSETS / filename).read_text(encoding="utf-8")

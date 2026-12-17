@@ -89,3 +89,12 @@ def test_assistant_finds_evidence(app: AppTest) -> None:
     assert any(text.value.startswith("[1] ") for text in app.text)
     write = next(c for c in app.checkbox if "Groq" in c.label)
     assert write.disabled
+
+
+def test_game_works_without_st_iframe(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delattr("streamlit.iframe", raising=False)
+    test = AppTest.from_file(str(APP), default_timeout=60).run()
+    assert not test.exception
+    assert "SKILL LOADOUT" in page_text(test)

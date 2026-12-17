@@ -10,6 +10,7 @@ from resume_analyzer.ai.index import ResumeIndex
 from resume_analyzer.ai.llm import DEFAULT_MODEL, GroqModel
 from resume_analyzer.ai.privacy import Anonymizer
 from resume_analyzer.ai.semantic import SemanticMatcher
+from resume_analyzer.ai.vector_store import ChromaStore
 from resume_analyzer.errors import AiUnavailableError
 from resume_analyzer.models import Job, Resume
 from resume_analyzer.parser import ResumeParser
@@ -134,6 +135,17 @@ def broken_model(monkeypatch: pytest.MonkeyPatch) -> None:
         raise OSError("no internet")
 
     monkeypatch.setattr("resume_analyzer.ai.embeddings._load_minilm", fail)
+
+
+def test_broken_packages_are_explained(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail(*_: object, **__: object) -> None:
+        raise RuntimeError("versions do not match")
+
+    monkeypatch.setattr("chromadb.EphemeralClient", fail)
+    with pytest.raises(AiUnavailableError, match="do not fit together"):
+        ChromaStore()
 
 
 def test_groq_needs_a_key(monkeypatch: pytest.MonkeyPatch) -> None:

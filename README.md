@@ -186,6 +186,7 @@ Results are saved in the `output/` folder:
 | Message | What to do |
 |---------|------------|
 | `streamlit is not recognized` | Use `python -m streamlit run app.py` |
+| `module 'streamlit' has no attribute ...` | Run `python -m pip install --upgrade -r requirements.txt` |
 | `No such file: requirements.txt` | Move into the folder that contains `app.py`, then try again |
 | `Reading PDF files needs the 'pypdf' package` | Run `python -m pip install pypdf` |
 
@@ -360,7 +361,7 @@ ruff check .               # style and common mistakes
 ruff format --check .      # formatting
 ```
 
-The suite has 145 tests, and the build fails if coverage drops below 90%. The tests also drive the real web app.
+The suite has 147 tests, and the build fails if coverage drops below 90%. The tests also drive the real web app.
 
 Every push runs these steps in [GitHub Actions](https://github.com/ShivamShivaay2005/Intelligent-Resume-Analyzer_HiDevs/actions):
 

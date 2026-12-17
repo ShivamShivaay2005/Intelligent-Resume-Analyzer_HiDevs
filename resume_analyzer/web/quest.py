@@ -15,6 +15,7 @@ from .components import (
     View,
     load_css,
     show_html,
+    show_page,
 )
 
 
@@ -32,7 +33,7 @@ class QuestView(View):
         self._show_guide()
         levels = self._quest.levels(loaded.text, loaded.resume.skills)
         name, email = loaded.resume.name, loaded.resume.email
-        st.iframe(self._quest.build_html(name, levels, email), height=560)
+        show_page(self._quest.build_html(name, levels, email), height=560)
         show_html(
             '<div class="px"><div class="px-title"><small>STAGE 01 / SKILL'
             f" MAP</small>{escape(name or 'PLAYER')} · SKILL"

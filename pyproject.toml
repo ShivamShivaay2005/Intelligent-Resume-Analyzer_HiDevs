@@ -9,7 +9,7 @@ description = "Reads resumes, scores candidates against a job and explains each 
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "streamlit>=1.56,<2",
+    "streamlit>=1.50,<2",
     "pypdf>=5,<7",
     "plotly>=6,<8",
     "chromadb>=1.0,<2",
