@@ -8,3 +8,15 @@ node_modules/
 .idea/
 .vscode/
 *.log
+
+# Tools and results
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+output/

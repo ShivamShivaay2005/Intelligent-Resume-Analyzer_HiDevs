@@ -1,0 +1,9 @@
+*
+!.streamlit
+!resume_analyzer
+!sample_data
+!app.py
+!main.py
+!requirements.txt
+**/__pycache__
+**/*.py[cod]

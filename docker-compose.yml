@@ -1,0 +1,16 @@
+services:
+  resume-analyzer:
+    build: .
+    image: intelligent-resume-analyzer
+    ports:
+      # Only this computer can open the app. Remove 127.0.0.1 to share it.
+      - "127.0.0.1:8501:8501"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/analyzer
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

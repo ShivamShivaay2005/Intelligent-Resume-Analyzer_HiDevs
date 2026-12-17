@@ -1,5 +1,10 @@
 """LinkedIn profile drafts built only from what was found in the resume."""
 
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .models import Resume
 from .skills_db import display_name
 
 SOFT = {"communication", "leadership", "problem solving", "teamwork", "agile"}
@@ -15,34 +20,50 @@ CHECKLIST = [
 ]
 
 
-def linkedin_suggestions(parsed):
-    """Return headline ideas, an About draft, skills to pin and hashtags."""
-    skills = [s for s in parsed.get("skills", []) if s not in SOFT]
-    top = [display_name(s) for s in skills[:5]]
-    joined = " | ".join(top[:3]) or "[Your top skills]"
-    listed = ", ".join(top) or "[your skills]"
-    return {
-        "headlines": [
-            (
-                f"[Your degree] Student at [College] | {joined} | Open to"
-                " internships"
+@dataclass(frozen=True)
+class LinkedInSuggestions:
+    """Text the user can edit and copy into a LinkedIn profile."""
+
+    headlines: tuple[str, ...]
+    about: str
+    skills: tuple[str, ...]
+    hashtags: tuple[str, ...]
+    checklist: tuple[str, ...] = tuple(CHECKLIST)
+
+
+class LinkedInAdvisor:
+    """Writes LinkedIn suggestions from a resume."""
+
+    def suggest(self, resume: Resume) -> LinkedInSuggestions:
+        """Return headline ideas, an About draft, skills and hashtags."""
+        hard_skills = [skill for skill in resume.skills if skill not in SOFT]
+        top = tuple(display_name(skill) for skill in hard_skills[:5])
+        joined = " | ".join(top[:3]) or "[Your top skills]"
+        listed = ", ".join(top) or "[your skills]"
+        return LinkedInSuggestions(
+            headlines=(
+                (
+                    f"[Your degree] Student at [College] | {joined} | Open to"
+                    " internships"
+                ),
+                (
+                    f"{joined} | Building practical projects |"
+                    " [Your interest area]"
+                ),
+                (
+                    f"Aspiring [Role] | {', '.join(top[:4]) or '[skills]'} |"
+                    " Hackathon participant"
+                ),
             ),
-            f"{joined} | Building practical projects | [Your interest area]",
-            (
-                f"Aspiring [Role] | {', '.join(top[:4]) or '[skills]'} |"
-                " Hackathon participant"
+            about=(
+                "I'm a [degree] student at [college] who enjoys building"
+                f" practical projects with {listed}.\n\nRecently I worked on"
+                " [project name], where I [what you built and the result,"
+                " with a number].\n\nI'm looking for [internship /"
+                " entry-level role] in [field]. Happy to connect and learn!"
             ),
-        ],
-        "about": (
-            "I'm a [degree] student at [college] who enjoys building"
-            f" practical projects with {listed}.\n\nRecently I worked on"
-            " [project name], where I [what you built and the result, with a"
-            " number].\n\nI'm looking for [internship / entry-level role] in"
-            " [field]. Happy to connect and learn!"
-        ),
-        "skills": top,
-        "hashtags": [
-            f"#{s.replace(' ', '').replace('.', '')}" for s in top[:5]
-        ],
-        "checklist": CHECKLIST,
-    }
+            skills=top,
+            hashtags=tuple(
+                f"#{skill.replace(' ', '').replace('.', '')}" for skill in top
+            ),
+        )
