@@ -4,7 +4,9 @@ Skills named in a job description are always searched for as well, so a job
 can ask for a skill that is not listed here.
 """
 
-SKILLS = {
+from __future__ import annotations
+
+SKILLS: dict[str, list[str]] = {
     # Programming languages
     "python": ["python3"],
     "java": [],
@@ -173,7 +175,7 @@ SKILLS = {
 # These are also everyday words ("the rest of the team", "I excel at ...").
 # In a sentence they only count when written in one of the forms given here.
 # In a list of skills ("c, excel, rest") any spelling counts.
-AMBIGUOUS_WORDS = {
+AMBIGUOUS_WORDS: dict[str, tuple[str, ...]] = {
     "c": (),
     "r": (),
     "go": (),
@@ -199,7 +201,7 @@ AMBIGUOUS_WORDS = {
 }
 
 # Build a reverse lookup once: "sklearn" -> "scikit-learn"
-ALIAS_TO_SKILL = {}
+ALIAS_TO_SKILL: dict[str, str] = {}
 for _skill, _aliases in SKILLS.items():
     ALIAS_TO_SKILL[_skill] = _skill
     for _alias in _aliases:
@@ -247,16 +249,16 @@ _DISPLAY_NAMES = {
 }
 
 
-def normalize_skill(text):
+def normalize_skill(text: str) -> str:
     """Turn any spelling of a skill into its official name.
 
     Unknown skills are returned in lower case, otherwise unchanged.
     """
-    cleaned = " ".join(str(text).lower().split())
+    cleaned = " ".join(text.lower().split())
     return ALIAS_TO_SKILL.get(cleaned, cleaned)
 
 
-def display_name(skill):
+def display_name(skill: str) -> str:
     """Return a skill the way people normally write it."""
     if skill in _DISPLAY_NAMES:
         return _DISPLAY_NAMES[skill]

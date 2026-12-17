@@ -7,8 +7,11 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-37_passing-10B981?style=for-the-badge)
-![Style](https://img.shields.io/badge/style-PEP_8-5F5AF6?style=for-the-badge)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
+[![CI](https://github.com/ShivamShivaay2005/Intelligent-Resume-Analyzer_HiDevs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ShivamShivaay2005/Intelligent-Resume-Analyzer_HiDevs/actions/workflows/ci.yml)
+![Types](https://img.shields.io/badge/types-mypy_strict-2A6DB2)
+![Style](https://img.shields.io/badge/style-ruff-5F5AF6)
 
 **A Python app that reads resumes, scores each candidate from 0 to 100 against a job,<br>and writes a report with a hiring recommendation.**
 
@@ -16,6 +19,7 @@
 [Features](#features) &nbsp;·&nbsp;
 [Quick start](#quick-start) &nbsp;·&nbsp;
 [Scoring](#how-the-score-works) &nbsp;·&nbsp;
+[Architecture](#architecture) &nbsp;·&nbsp;
 [Project layout](#project-layout)
 
 </div>
@@ -106,7 +110,7 @@ Brackets mark the details you need to add yourself.
 
 ## Quick start
 
-Run these from the project folder.
+You need Python 3.10 or newer. Run these from the project folder.
 
 **1. Install the packages**
 
@@ -123,6 +127,24 @@ python -m streamlit run app.py
 **3. Open <http://localhost:8501>** and choose **Recruiter mode**. Tick the 3 sample resumes to try it straight away.
 
 <details>
+<summary><b>🐳 Use Docker instead</b></summary>
+<br>
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:8501>. The container runs without root rights, has a read-only file system and includes a health check.
+
+To screen resumes from the command line in Docker:
+
+```bash
+docker compose run --rm resume-analyzer python main.py --resumes sample_data/resumes --job sample_data/job.json --out /tmp/output
+```
+
+</details>
+
+<details>
 <summary><b>💻 Use the command line instead</b></summary>
 <br>
 
@@ -135,6 +157,9 @@ python main.py --resume sample_data/resumes/priya_sharma.txt --job sample_data/j
 
 # Show a saved summary again
 python main.py --load-results output/results.json
+
+# Show detailed log messages
+python main.py --resumes sample_data/resumes --job sample_data/job.json --verbose
 ```
 
 Results are saved in the `output/` folder:
@@ -236,13 +261,50 @@ To change the point split, add `"weights"`, for example `"weights": {"required_s
 - Candidates with the same name get separate files.
 - Missing details, such as no email, appear as "parsing notes" in the report.
 
-## Tests
+## Architecture
 
-```bash
-python -m unittest discover -s tests -t . -v
+Each step is a small class with one job. The web app and the command line share the same screening service.
+
+```mermaid
+flowchart TD
+    Web[Web app<br>WebApp] --> Service[ScreeningService]
+    CLI[Command line<br>CommandLineApp] --> Service
+    Service --> Parser[ResumeParser]
+    Service --> Matcher[ResumeMatcher]
+    Service --> Reporter[ReportBuilder]
+    Parser --> Reader[ResumeReader<br>PDF, DOCX and text readers]
+    Parser --> Extractors[Contact, skill, experience<br>and education extractors]
+    Matcher --> Rules[Four ScoringRule classes]
+    CLI --> Storage[ResultsRepository]
 ```
 
-All 37 tests pass. They cover parsing, scoring, file handling and the command line.
+- **Typed models.** `Resume`, `Job` and `MatchResult` are read-only dataclasses, so data cannot change by accident.
+- **Easy to extend.** To add a file type, write a new `TextReader`. The same pattern applies to `ScoringRule`, `CheckGroup` and `KitExporter`.
+- **Easy to test.** Each class receives the parts it needs, so a test can replace any of them.
+- **Static typing.** Every function has type hints, checked by `mypy` in strict mode.
+
+## Quality checks
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest --cov     # tests and coverage
+mypy                       # static types
+ruff check .               # style and common mistakes
+ruff format --check .      # formatting
+```
+
+The suite has 125 tests, and the build fails if coverage drops below 90%. The tests also drive the real web app.
+
+Every push runs these steps in [GitHub Actions](https://github.com/ShivamShivaay2005/Intelligent-Resume-Analyzer_HiDevs/actions):
+
+| Step | What it checks |
+|------|----------------|
+| Style and types | `ruff` and `mypy --strict` |
+| Tests | Python 3.10, 3.12 and 3.13 on Linux, and 3.13 on Windows |
+| Docker image | Builds and starts the container, then screens the sample resumes inside it |
+| Release | Pushing a tag such as `v2.0.0` tests the code and publishes the Docker image |
+
+To run the same checks before each commit, use `pre-commit install`.
 
 ## Project layout
 
@@ -250,25 +312,36 @@ All 37 tests pass. They cover parsing, scoring, file handling and the command li
 <summary><b>Show all files</b></summary>
 
 ```text
-main.py                  command-line tool
-app.py                   web app
+app.py                   starts the web app
+main.py                  starts the command-line tool
 resume_analyzer/
-  parser.py              reads files and extracts details
-  matcher.py             checks the job, scoring and recommendation
-  report.py              report and summary text
+  models.py              typed data: Resume, Job, MatchResult
+  readers.py             PDF, DOCX and text readers
+  sections.py            splits a resume into sections
+  extractors/            contact, skills, experience and education
+  parser.py              combines the reader and extractors
+  matcher.py             scoring rules and recommendation
+  report.py              report and shortlist text
+  service.py             the screening workflow
   storage.py             safe saving and loading
+  cli.py                 command-line options
+  checks.py              15 resume quality checks
+  application_kit.py     resume and cover letter drafts
+  exporters.py           TXT, DOCX and PDF downloads
+  linkedin.py            LinkedIn suggestions
+  game.py                skill game
+  charts.py              charts
   skills_db.py           skills list and other spellings
   errors.py              custom error types
-  checks.py              15 resume quality checks (web)
-  charts.py              charts (web)
-  application_kit.py     drafts and TXT/DOCX/PDF exports (web)
-  linkedin.py            LinkedIn suggestions (web)
-  game.py                skill game (web)
+  web/                   one file for each part of the web app
   assets/                style sheets and the game page
-demo/                    demo video and its preview picture
-docs/images/             pictures used in this README
+tests/                   automated tests
+.github/workflows/       CI and release pipelines
+Dockerfile               container image
+docker-compose.yml       runs the container with safe settings
+pyproject.toml           packages and tool settings
+demo/, docs/images/      demo video and README pictures
 sample_data/             3 sample resumes and a sample job
-tests/test_analyzer.py   37 unit tests
 ```
 
 </details>
