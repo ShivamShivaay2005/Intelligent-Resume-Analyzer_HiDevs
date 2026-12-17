@@ -41,3 +41,20 @@ def test_missing_options_show_help() -> None:
     with pytest.raises(SystemExit) as error:
         main([])
     assert error.value.code == 2
+
+
+@pytest.mark.usefixtures("fake_embeddings")
+def test_ai_options(
+    samples: Path,
+    job_file: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = ["--resumes", str(samples), "--job", str(job_file)]
+    args += ["--out", str(tmp_path), "--related", "--ask", "Who knows SQL?"]
+    assert main(args) == 0
+    output = capsys.readouterr().out
+    assert "Related experience for missing skills" in output
+    assert "  [1] " in output
+    assert main([*args, "--write-answer"]) == 1
+    assert "Set GROQ_API_KEY" in capsys.readouterr().err

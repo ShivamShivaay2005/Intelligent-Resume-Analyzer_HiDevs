@@ -24,6 +24,8 @@ class ScreenedCandidate:
     resume: Resume
     result: MatchResult
     report: str
+    text: str
+    candidate_id: str = "0"
 
 
 @dataclass(frozen=True)
@@ -75,20 +77,24 @@ class ScreeningService:
         self._matcher = matcher or ResumeMatcher()
         self._reporter = reporter or ReportBuilder()
 
-    def screen_one(self, path: str | Path, job: Job) -> ScreenedCandidate:
+    def screen_one(
+        self, path: str | Path, job: Job, candidate_id: str = "0"
+    ) -> ScreenedCandidate:
         """Screen a single resume; raises an error if it cannot be read."""
-        resume = self._parser.parse_file(path, job.skills)
+        path = Path(path)
+        text = self._parser.reader.read(path)
+        resume = self._parser.parse_text(text, path.name, job.skills)
         result = self._matcher.match(resume, job)
         report = self._reporter.candidate_report(resume, result)
-        return ScreenedCandidate(resume, result, report)
+        return ScreenedCandidate(resume, result, report, text, candidate_id)
 
     def screen(self, paths: Iterable[Path], job: Job) -> ScreeningOutcome:
         """Screen many resumes; one bad file does not stop the rest."""
         candidates: list[ScreenedCandidate] = []
         failures: list[Failure] = []
-        for path in paths:
+        for number, path in enumerate(paths):
             try:
-                candidates.append(self.screen_one(path, job))
+                candidates.append(self.screen_one(path, job, str(number)))
             except ResumeAnalyzerError as error:
                 logger.warning("A resume was skipped: %s", error)
                 failures.append(Failure(path.name, str(error)))

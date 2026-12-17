@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from .assistant import AssistantView
 from .checker import CheckerView
 from .components import View, load_css, show_html
 from .quest import QuestView
@@ -24,7 +25,13 @@ HEADINGS = (
         " shortlist.</p></div></div>"
     ),
     (
-        '<div class="section-heading"><div><span class="eyebrow">03 /'
+        '<div class="section-heading"><div><span class="eyebrow">03 / SEARCH'
+        " BY MEANING</span><h2>Ask about your candidates</h2><p>Find relevant"
+        " experience even when a resume uses different words."
+        "</p></div></div>"
+    ),
+    (
+        '<div class="section-heading"><div><span class="eyebrow">04 /'
         " INTERACTIVE FEATURE</span><h2>Explore your skill map</h2><p>Play"
         " a short keyboard-controlled quest built from resume"
         " mentions.</p></div></div>"
@@ -39,6 +46,7 @@ class WebApp:
         self._tabs: dict[str, View] = {
             "Resume checker": CheckerView(),
             "Recruiter mode": RecruiterView(),
+            "AI assistant": AssistantView(),
             "Skill quest": QuestView(),
         }
 
@@ -95,7 +103,7 @@ class WebApp:
             ' class="proof-item"><b>15</b><span>resume checks</span></div><div'
             ' class="proof-item"><b>4</b><span>review'
             " categories</span></div><div"
-            ' class="proof-item"><b>3</b><span>tools in one'
+            ' class="proof-item"><b>4</b><span>tools in one'
             " app</span></div><div"
             ' class="proof-item"><b>Local</b><span>analysis'
             " session</span></div></div>",

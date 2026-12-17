@@ -15,3 +15,7 @@ class JobFormatError(ResumeAnalyzerError):
 
 class JSONStorageError(ResumeAnalyzerError):
     """A JSON or report file could not be saved or loaded."""
+
+
+class AiUnavailableError(ResumeAnalyzerError):
+    """An AI feature cannot be used right now (model, key or network)."""
